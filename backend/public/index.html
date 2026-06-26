@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+        <title>Supplier Vendor Management Dashboard</title>
+
+        <!-- Bootstrap -->
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+        />
+
+        <!-- Bootstrap Icons -->
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+        />
+
+        <!-- Custom CSS -->
+        <link rel="stylesheet" href="css/style.css" />
+    </head>
+
+    <body>
+        <div class="layout">
+            <!-- ================= SIDEBAR ================= -->
+            <aside class="sidebar">
+                <h3>S.P.M.</h3>
+
+                <a href="index.html">
+                    <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                </a>
+
+                <a href="suppliers.html">
+                    <i class="bi bi-building me-2"></i>Suppliers
+                </a>
+
+                <a href="add-supplier.html">
+                    <i class="bi bi-plus-circle me-2"></i>Add Supplier
+                </a>
+            </aside>
+
+            <!-- ================= MAIN CONTENT ================= -->
+            <main class="content">
+                <!-- TOPBAR -->
+                <div class="topbar">
+                    <h4>Supplier & Purchase Order Management</h4>
+                </div>
+
+                <h2 class="page-title">Dashboard</h2>
+
+                <!-- ================= STATS ================= -->
+                <div class="stats-grid">
+                    <div class="card stat-card">
+                        <i class="bi bi-buildings text-primary"></i>
+                        <h5>Total Suppliers</h5>
+                        <h2 id="totalSuppliers">0</h2>
+                    </div>
+
+                    <div class="card stat-card">
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                        <h5>Active</h5>
+                        <h2 id="activeSuppliers">0</h2>
+                    </div>
+
+                    <div class="card stat-card">
+                        <i class="bi bi-hourglass-split text-warning"></i>
+                        <h5>Pending</h5>
+                        <h2 id="pendingSuppliers">0</h2>
+                    </div>
+
+                    <div class="card stat-card">
+                        <i class="bi bi-x-circle-fill text-danger"></i>
+                        <h5>Blacklisted</h5>
+                        <h2 id="blacklistedSuppliers">0</h2>
+                    </div>
+                </div>
+
+                <!-- ================= PURCHASE ORDERS ================= -->
+                <div class="card po-card">
+                    <div class="po-header">
+                        <span>Purchase Orders</span>
+
+                        <button
+                            class="btn btn-success btn-sm"
+                            onclick="openPOForm()"
+                        >
+                            + Add PO
+                        </button>
+                    </div>
+
+                    <div class="po-body table-responsive">
+                        <table class="table table-hover po-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>PO #</th>
+                                    <th>Supplier</th>
+                                    <th>Order Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="poTableBody">
+                                <tr>
+                                    <td colspan="5" class="text-center py-2">
+                                        Loading Purchase Orders...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ================= RECENT SUPPLIERS ================= -->
+                <div class="card simple-card mt-4">
+                    <div class="card-header bg-primary text-white">
+                        Recent Suppliers
+                    </div>
+
+                    <div class="card-body table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Name</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="recentSuppliersTable">
+                                <tr>
+                                    <td colspan="4" class="text-center">
+                                        Loading...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- ================= PO MODAL ================= -->
+        <div id="poForm" class="po-modal">
+            <div class="po-modal-content">
+                <h4>Add Purchase Order</h4>
+
+                <!-- Supplier -->
+                <label class="form-label">Supplier</label>
+                <select id="supplier_id" class="form-control mb-2">
+                    <option value="">Select Supplier</option>
+                </select>
+
+                <!-- Order Date -->
+                <label class="form-label">Order Date</label>
+                <small class="text-muted d-block mb-1">
+                    Date the purchase order is created in the system.
+                </small>
+                <input type="date" id="order_date" class="form-control mb-3" />
+
+                <!-- Expected Delivery -->
+                <label class="form-label">Expected Delivery Date</label>
+                <small class="text-muted d-block mb-1">
+                    Estimated delivery date from supplier.
+                </small>
+                <input
+                    type="date"
+                    id="expected_delivery_date"
+                    class="form-control mb-3"
+                />
+
+                <!-- Notes -->
+                <label class="form-label">Notes</label>
+                <textarea
+                    id="notes"
+                    class="form-control mb-3"
+                    placeholder="Optional internal remarks..."
+                    rows="3"
+                ></textarea>
+
+                <!-- Buttons -->
+                <div class="d-flex justify-content-end gap-2 mt-3">
+                    <button class="btn btn-success" onclick="savePO()">
+                        Save
+                    </button>
+
+                    <button class="btn btn-secondary" onclick="closePOForm()">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= SCRIPTS ================= -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+
+        <script src="js/api.js"></script>
+        <script src="js/dashboard.js"></script>
+    </body>
+</html>
